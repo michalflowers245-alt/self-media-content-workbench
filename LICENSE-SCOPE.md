@@ -17,3 +17,7 @@ The cover in `public/assets/star-director.jpg` and four original portraits in `p
 Posts, text, images, captions, transcripts, profile details and engagement metrics collected from social platforms are not included in the software license. They must remain in the user's local data directory and must only be processed or shared when the user has the necessary rights and platform permission. The repository's `.gitignore` excludes local data, credentials and browser profiles; users remain responsible for keeping those paths out of commits and issue attachments.
 
 The four employee strategy files are project materials rather than software binaries. This license file does not grant additional rights in quoted or third-party material that may appear in future edits; review their provenance separately before redistribution.
+
+## Tab icons
+
+The original browser tab artwork added for this interface (including its SVG and PNG variants) is covered by the MIT license. No rights to other brand assets are granted.
