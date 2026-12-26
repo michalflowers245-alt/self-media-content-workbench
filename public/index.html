@@ -9,7 +9,8 @@
     <link rel="stylesheet" href="/studio.css">
     <link rel="stylesheet" href="/workspace-companions.css">
     <link rel="stylesheet" href="/studio-usability.css">
-    <link rel="stylesheet" href="/ink.css?v=1">
+    <link rel="stylesheet" href="/ink.css?v=2">
+    <link rel="stylesheet" href="/panels.css?v=2">
   </head>
   <body>
     <main class="app">
@@ -47,14 +48,15 @@
       <section class="workspace" id="employee-workspace" hidden>
         <header class="topbar">
           <div>
-            <p class="eyebrow">研究 → 文案 → 剪辑 → 数据回流</p>
+            <p class="eyebrow">TEAM　/　员工对话</p>
             <h1 id="employee-name">热点与竞品研究员</h1>
           </div>
-          <div class="status-pill" id="employee-skills"></div>
+          <span class="portrait" aria-hidden="true"></span>
         </header>
 
         <section class="main-grid">
           <div class="chat-panel">
+            <nav id="chat-roles" aria-label="选择对话岗位"></nav>
             <div class="chat-log" id="chat-log"></div>
             <form class="composer" id="composer">
               <textarea id="message" rows="3" placeholder="把你的想法、素材、账号问题或今天要做的内容发给当前员工"></textarea>
@@ -63,8 +65,9 @@
           </div>
 
           <aside class="side">
+            <details class="skill-list"><summary>岗位技能</summary><div id="employee-skills"></div></details>
             <section class="panel">
-              <div class="panel-title">喂资料</div>
+              <div class="panel-title">添加资料</div>
               <select id="k-type">
                 <option>身份资料</option>
                 <option>业务资料</option>
@@ -86,20 +89,20 @@
                 <input id="fb-leads" type="number" min="0" placeholder="加微" />
                 <input id="fb-deals" type="number" min="0" placeholder="成交" />
               </div>
-              <button id="save-feedback">回填到数据飞轮</button>
+              <button id="save-feedback">保存发布数据</button>
             </section>
           </aside>
         </section>
       </section>
 
       <section class="workspace research-workspace" id="xhs-workspace" hidden>
-        <header class="topbar research-header">
+        <header class="topbar research-header"><span class="portrait" aria-hidden="true"></span>
           <div>
             <p class="eyebrow">真实页面采集 · 本机保存</p>
             <h1>小红书内容研究</h1>
-            <p class="header-copy">在你登录的小红书专用浏览器里搜索关键词，逐条读取可见原文、指标、图片文字和字幕。</p>
+            <p class="header-copy">搜索原帖，核对图文、字幕和互动数据。</p>
           </div>
-          <button class="secondary-btn" id="back-to-employees" type="button">返回员工工作台</button>
+          <button class="secondary-btn" id="back-to-employees" type="button">返回选题</button>
         </header>
 
         <div class="research-layout">
@@ -239,8 +242,8 @@
       </section>
       <p class="result-message" id="connection-result" aria-live="polite"></p>
     </dialog>
-    <script src="/app.js?v=ink1"></script>
-    <script src="/studio.js?v=ink1" type="module"></script>
+    <script src="/app.js?v=ink2"></script>
+    <script src="/studio.js?v=ink2" type="module"></script>
     <script src="/deepseek.js" type="module"></script>
   </body>
 </html>

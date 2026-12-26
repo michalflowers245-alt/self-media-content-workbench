@@ -24,6 +24,7 @@ const initialRole = new URLSearchParams(location.search).get("workspace");
 let role = "home";
 let selected;
 let tasks = [];
+let refreshRoleTasks;
 let libraryReady = false;
 let latestTrends;
 const trendFilters = { source: "", scope: "board", term: "" };
@@ -384,6 +385,7 @@ function taskList(currentRole, { excludeId, start = 0, end, compact = end !== un
   if (!compact) wrap.append(line(query.wrap, statusFilter.wrap, folder.wrap));
   wrap.append(rowsArea);
   if (!compact) wrap.append(pagination);
+  if (currentRole !== "home") refreshRoleTasks = draw;
   draw();
   return wrap;
 }
@@ -422,12 +424,13 @@ function dashboard() {
     start(key) {
       delete selection[key];
       navigate(key);
-      const form = root.querySelector("[data-intake], .studio-new, .studio-intake");
+      const form = root.querySelector("[data-intake]");
       if (form) {
         form.open = true;
         form.closest(".studio-grid")?.classList.add("ink-creating");
-        form.querySelector("input")?.focus({ preventScroll:true });
-        form.scrollIntoView({block:"center"});
+        const firstField = form.querySelector("input");
+        firstField?.focus({ preventScroll:true });
+        (firstField || form).scrollIntoView({block:"center"});
       }
     }
   })];
@@ -721,10 +724,20 @@ function writing(task, data) {
   for (const input of [script.input, hook.input, cover.input, shots.input, teleprompter.input]) {
     input.addEventListener("input", () => { reviewed.input.checked = false; });
   }
-  const incoming = previous?.body ? panel("已交接选题", textBlock(previous.body)) : el("span");
-  return panel("文案编辑", incoming, corrections.wrap,
+  const incoming = el("details","incoming-topic");
+  if (previous?.body) incoming.append(el("summary","","已交接选题"), textBlock(previous.body));
+  else incoming.hidden = true;
+  const count = el("small","script-count");
+  function countText() { count.textContent = script.input.value.replace(/\s/g, "").length + " 字"; }
+  script.input.addEventListener("input", countText);
+  countText();
+  const tools = line(count);
+  tools.classList.add("script-tools");
+  const sheet = el("div","script-body");
+  sheet.append(tools, script.wrap);
+  return panel("文案编辑", incoming, sheet, corrections.wrap,
     line(button("生成稿件", () => action("generate", { input: { corrections: corrections.get(), previousDraft: script.get() } }), true)),
-    hook.wrap, cover.wrap, script.wrap, shots.wrap, teleprompter.wrap, reviewed.wrap,
+    hook.wrap, cover.wrap, shots.wrap, teleprompter.wrap, reviewed.wrap,
     line(button("保存稿件", () => action("save", { data: { ...draft(), manualReview: { status: "needs_review", checks: [], reviewedAt: null } } })),
       button(task.format === "video" ? "交给剪辑" : "交给发布与数据", async () => {
         if (!script.get()) throw new Error("请填写或生成正文。");
@@ -1121,18 +1134,25 @@ function taskDetail(task) {
   return header;
 }
 function render() {
+  refreshRoleTasks = undefined;
   document.body.dataset.desk = role;
   const oldBanner = { text: banner?.textContent, error: banner?.classList.contains("studio-error") };
   banner = el("div", "studio-banner");
   banner.setAttribute("role", "status");
   root.replaceChildren(banner);
+  let heading;
   if (role !== "home") {
-    const heading = el("header", "studio-heading");
+    heading = el("header", "studio-heading");
     heading.dataset.workspace = role;
     heading.append(el("h1", "", roles[role].title), el("p", "studio-muted", roles[role].subtitle));
     const back = localButton("← 内容库", () => navigate("home"));
     back.classList.add("ink-back");
     heading.append(back);
+    const art = el("span","portrait");
+    art.setAttribute("aria-hidden","true");
+    heading.dataset.stage = role;
+    const issue = el("small", "chapter", "ACT " + roles[role].number);
+    heading.append(art, issue);
     root.append(heading);
   }
   showBanner(oldBanner.text || "", oldBanner.error);
@@ -1150,6 +1170,12 @@ function render() {
     side.append(indexPanel);
     if (role === "research" || role === "writing") side.append(feedbackPanel(role));
     grid.append(column, side);
+    const primary = localButton(role === "research" && !selected ? "查看热点 ↑" : selected ? "回到当前任务 ↑" : "填写新任务 ↑", () => column.scrollIntoView({block:"start"}));
+    primary.classList.add("switch-tasks");
+    indexPanel.append(primary);
+    const switcher = localButton("任务列表 ↓", () => side.scrollIntoView({block:"start"}));
+    switcher.classList.add("switch-tasks");
+    heading.append(switcher);
     root.append(grid);
   }
   if (busy) lockInputs(true);
@@ -1171,6 +1197,8 @@ async function view(next) {
     if (role !== currentRole || epoch !== viewEpoch) return;
     const id = selection[role];
     if (id) await openTask(id, { epoch });
+    // Preserve the live intake form and its focus when the list arrives late.
+    else if (refreshRoleTasks) refreshRoleTasks();
     else render();
   } catch (error) { if (epoch === viewEpoch) showBanner(error.message, true); }
 }

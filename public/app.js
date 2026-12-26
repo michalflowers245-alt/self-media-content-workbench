@@ -79,6 +79,33 @@ function renderNav() {
   }
 }
 
+// Unsaved messages stay with their role for the lifetime of this page.
+const chatBuffers = new Map();
+let composerRole = "";
+function renderChatRoles() {
+  if (state.view !== "employees") return;
+  const nav = $("chat-roles");
+  const field = $("message");
+  if (composerRole !== state.employee) {
+    if (composerRole) chatBuffers.set(composerRole, field.value);
+    composerRole = state.employee;
+    field.value = chatBuffers.get(composerRole) || "";
+  }
+  $("employee-workspace").dataset.stage = state.employee;
+  nav.replaceChildren();
+  for (const key of Object.keys(state.employees)) {
+    const tab = node("button", "chat-role", ({research:"选题",writing:"文案",editing:"剪辑",analytics:"发布"})[key] || key);
+    tab.type = "button";
+    tab.dataset.stage = key;
+    tab.setAttribute("aria-pressed", String(key === state.employee));
+    tab.onclick = () => {
+      state.employee = key;
+      render();
+      field.focus({ preventScroll: true });
+    };
+    nav.append(tab);
+  }
+}
 function renderChat() {
   const log = $("chat-log");
   const rows = state.db.conversations[state.employee] || [];
@@ -138,8 +165,9 @@ function showView(view) {
 function render() {
   const employee = state.employees[state.employee] || Object.values(state.employees)[0];
   if (!employee) return;
+  renderChatRoles();
   setText("employee-name", employee.name);
-  setText("employee-skills", `Skill 白名单：${employee.skills.join(" / ")}`);
+  setText("employee-skills", employee.skills.join("  /  "));
   setText("k-count", state.db.knowledge.length);
   setText("f-count", state.db.feedback.length);
   renderNav(); renderChat(); renderConnection();
@@ -323,11 +351,12 @@ async function load() {
 $("composer").addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = $("message").value.trim(); if (!message) return;
-  $("message").value = ""; state.db.conversations[state.employee] ||= [];
+  const recipient = state.employee;
+  $("message").value = ""; state.db.conversations[recipient] ||= [];
   state.db.conversations[state.employee].push({ role: "user", content: message }); renderChat();
   const button = event.submitter || $("composer").querySelector("button[type=submit]"); button.disabled = true;
   try { const data = await api("/api/generate", { employee: state.employee, message }); state.db = data.db; render(); }
-  catch (error) { state.db.conversations[state.employee].push({ role: "assistant", content: `出错了：${error.message}` }); renderChat(); }
+  catch (error) { state.db.conversations[recipient].push({ role: "assistant", content: `出错了：${error.message}` }); if (state.employee === recipient) renderChat(); }
   finally { button.disabled = false; }
 });
 

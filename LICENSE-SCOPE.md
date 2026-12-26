@@ -4,9 +4,9 @@ The MIT License in this repository applies to the original software source code 
 
 Photographs, screenshots, third-party materials, project evidence, brand marks, datasets and other assets do not receive a new license here. Their existing rights and licenses continue to apply. Do not reuse those materials under the MIT License unless their rights holder allows it.
 
-## Cover illustration
+## Interface illustrations
 
-The cover image in `public/assets/star-director.jpg` was generated for this interface using OpenAI image generation and converted to JPEG. No source artwork, photo or existing character was supplied. The illustration is included for use with this workbench and is outside the software MIT license. No rights to third-party marks or characters are granted.
+The cover in `public/assets/star-director.jpg` and four original portraits in `public/assets/stage-portraits.jpg` were generated for this interface using OpenAI image generation and converted to JPEG. No source artwork, photo or existing character was supplied. The illustrations are included for use with this workbench and are outside the software MIT license. No rights to third-party marks or characters are granted.
 
 ## Asset with unresolved provenance
 

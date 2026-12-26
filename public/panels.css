@@ -1,0 +1,446 @@
+/* Stage colors and character crops from a four-panel print. */
+body[data-desk], body.ink-lesson {
+  --halftone:radial-gradient(#24133543 1px,transparent 1.2px) 0 0/5px 5px;
+  --paper:#f0eaf7; --surface:#fffefa; --gold:#ffda35; --pink:#ff549c;
+  --black:#171021; --rule:#dcd6e2; --muted:#5d556b; --oak:#532878;
+  --gutter:clamp(22px,2.65vw,48px);
+  background:radial-gradient(#3820511d .8px,transparent 1px) 0 0/6px 6px,linear-gradient(125deg,#e5d9f7,transparent 55%),var(--paper);
+}
+[data-stage=research],#xhs-workspace {--x:0%;--y:0%;--tone:#ff81b4;--eyes:44%}
+[data-stage=writing] {--x:100%;--y:0%;--tone:#c8a3ff;--eyes:41%}
+[data-stage=editing] {--x:0%;--y:100%;--tone:#61dfc5;--eyes:42%}
+[data-stage=analytics] {--x:100%;--y:100%;--tone:#ffce43;--eyes:42%}
+[data-desk=research] {--desk:#ff81b4}
+[data-desk=writing] {--desk:#c8a3ff}
+[data-desk=editing] {--desk:#61dfc5}
+[data-desk=analytics] {--desk:#ffce43}
+.portrait {
+  position:absolute;inset:0 0 0 auto;overflow:hidden;pointer-events:none;
+  width:44%;background:var(--black);
+  clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)
+}
+.portrait:before {
+  content:"";position:absolute;top:50%;right:0;width:100%;aspect-ratio:1;
+  transform:translateY(calc(-1 * var(--eyes)));
+  background:url(/assets/stage-portraits.jpg) var(--x) var(--y)/200% 200% no-repeat
+}
+.portrait:after {
+  content:"";position:absolute;inset:0;
+  background:var(--black);clip-path:polygon(14% 0,calc(14% + 4px) 0,4px 100%,0 100%)
+}
+/* Inky harlequin margin and star-shaped masthead. */
+body[data-desk] .rail {
+  --muted:#d6c7e9; --rule:#fff3;
+  background:linear-gradient(#1a1029c9,#1a1029e6 73%,#1a102938),conic-gradient(from 145deg at 50% 0,#392153 70deg,#251535 0) 0 0/46px 34px,#211332;
+  border-color:#170f1e;scrollbar-width:thin;overflow-x:hidden
+}
+.rail .brand .mark,.ink-lesson .brand i {
+  display:grid;place-items:center;box-shadow:none;position:relative;
+  border:none;background:none;color:var(--gold);font:900 42px/1 Arial;
+  transform:rotate(-15deg);-webkit-text-stroke:1px #1a0e22;
+  filter:drop-shadow(2px 2px 0 #fe459d);width:41px;flex-basis:41px;height:42px
+}
+.rail .brand .mark:after,.ink-lesson .brand i:after {content:"♥" / "";position:absolute;font:900 13px Arial;color:#501344;top:16px;left:16px;-webkit-text-stroke:0}
+.rail .brand {padding:0;gap:9px}
+.rail .brand strong {font-size:19px;letter-spacing:-.03em;transform:skew(-7deg);display:block}
+.rail:after {
+  content:"ゴ ゴ ゴ" / "";display:flex;align-items:flex-end;justify-content:center;
+  color:#aa71fa45;font:1000 42px/1.1 "Hiragino Kaku Gothic ProN",sans-serif;
+  background:none;mask-image:none;transform:skew(-15deg) rotate(-14deg);
+  letter-spacing:-.07em;min-height:42px;margin:0 0 10px;-webkit-text-stroke:1px #cfacff40
+}
+body[data-desk] .rail :is(.nav-btn,.rail-tool).active {
+  border:2px solid var(--black);border-radius:2px;
+  background:linear-gradient(108deg,var(--gold) 72%,transparent),var(--halftone),var(--gold);
+  box-shadow:4px 4px 0 #f64093;transform:skew(-7deg)
+}
+.rail .nav-btn.active:after {content:"★" / "";font-size:15px}
+.rail .nav-btn[data-key=research] .nav-index {--nav:#ff91c6}
+.rail .nav-btn[data-key=writing] .nav-index {--nav:#d5afff}
+.rail .nav-btn[data-key=editing] .nav-index {--nav:#65e7ce}
+.rail .nav-btn[data-key=analytics] .nav-index {--nav:#ffd255}
+.rail .nav-btn:not(.active) .nav-index {color:var(--nav,#fff)}
+.rail-tools .rail-tool:before {content:"✦" / "";font-size:15px}
+.rail .rail-library {padding-top:9px}
+.rail .rail-library summary {color:#e6ddf5}
+body[data-desk] .studio {padding-top:clamp(18px,2vw,34px)}
+.ink-home {gap:clamp(16px,1.45vw,24px)}
+.ink-hero,.ink-library,.ink-home .ink-lane,.ink-dialog {border-radius:3px}
+.ink-hero:after {
+  background:linear-gradient(101deg,#ffc82d42,#ffda3ce3 46%,#ffdb3c77),radial-gradient(#bc325a 1.4px,transparent 1.65px) 0 0/6px 6px,var(--gold)
+}
+.ink-intro small {letter-spacing:.17em;color:white;background:#38164c;box-shadow:3px 3px #fe4192}
+.ink-home .ink-intro h1 {font-size:clamp(32px,3.9vw,66px);letter-spacing:-.055em;text-shadow:2px 2px white,4px 4px #f94896}
+.ink-intro em {color:#fffaf3;-webkit-text-stroke:.115em var(--black)}
+.ink-intro .ink-line {gap:16px}
+.ink-intro .ink-main {transform:skew(-6deg)}
+.ink-intro .ink-secondary {
+  border:0;background:var(--black);padding:0 21px 0 27px;height:36px;
+  color:var(--gold);clip-path:polygon(0 50%,15% 0,15% 16%,100% 16%,93% 50%,100% 84%,15% 84%,15% 100%);
+  font-size:13px;font-style:italic;font-weight:850
+}
+.ink-intro .ink-secondary:hover {background:#682970;color:white}
+.ink-home .ink-lane {
+  padding:13px 0 13px clamp(12px,1.15vw,22px);gap:0;
+  background:linear-gradient(103deg,var(--tone) 8%,transparent 93%),var(--halftone),var(--tone);
+  height:clamp(90px,7.45vw,118px);
+}
+.ink-lane:before,.ink-lane .ink-icon {display:none}
+.ink-lane .portrait {width:49%;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%)}
+.ink-lane .portrait:after {clip-path:polygon(18% 0,calc(18% + 3px) 0,3px 100%,0 100%)}
+.ink-lane .portrait:before {width:max(100%,116px)}
+.ink-lane strong {transform:skew(-7deg);font-size:clamp(16px,1.32vw,22px);letter-spacing:-.04em;align-self:stretch;font-weight:900}
+.ink-lane strong small {position:absolute;bottom:3px;left:2.75em;font-weight:650;font-size:11px;white-space:nowrap;letter-spacing:.02em}
+.ink-home .ink-lane .ink-count {
+  position:absolute;left:clamp(11px,1.15vw,22px);bottom:10px;line-height:1.05;
+  font-size:clamp(26px,2.35vw,38px);font-weight:1000;letter-spacing:-.055em
+}
+.ink-home .ink-lane:has(.ink-count) strong small {left:clamp(38px,3.2vw,54px)}
+.ink-home .ink-lane[aria-pressed=true] {background:var(--black);color:var(--tone);box-shadow:4px 5px var(--tone)}
+.ink-lane[aria-pressed=true] .portrait:after {background:var(--tone)}
+.ink-lane[aria-pressed=true] .ink-count {text-shadow:none}
+.ink-tools {padding-top:17px}
+.ink-tools h2 {font-size:24px;letter-spacing:-.03em}
+.ink-tools h2:after {content:"★" / "";color:#f94495;font:900 15px Arial;margin-left:7px;vertical-align:top}
+.ink-home .ink-tab {font-size:14px}
+.ink-home .ink-tab[aria-pressed=true]:after {transform:skew(-25deg);background:var(--pink)}
+.ink-home .ink-pick {min-height:60px;padding:13px 0}
+.ink-pick b {font-weight:600}
+.ink-tag {font-weight:750;transform:skew(-8deg);border-color:var(--black)}
+.ink-home .ink-folder {padding:0 6px;min-height:32px}
+.ink-home .ink-folder:hover {background:#f4eafc;color:#481b68}
+.ink-jump {font-weight:800}
+.ink-home .ink-dialog {border-radius:4px;border:3px solid;padding:0 22px 22px}
+.ink-dialog>.ink-line:first-child {margin:0 -22px 18px;padding:12px 22px;border-bottom:3px solid;background:linear-gradient(110deg,var(--gold) 50%,transparent),var(--halftone),var(--gold)}
+.ink-dialog .ink-choice[data-stage] {position:relative;height:62px;overflow:hidden;margin:12px 0;border-radius:2px}
+.ink-choice[data-stage] b {display:none}
+.ink-dialog .ink-choice[data-stage] .portrait {width:45%}
+.ink-dialog .ink-choice[data-stage] .ink-icon {width:24px;height:24px}
+.ink-dialog .ink-choice:not([data-stage]) {padding:10px 12px;font-size:14px}
+.ink-dialog .studio-muted {line-height:1.6}
+.ink-folder-line {margin:4px 0}
+.ink-folder-line strong {flex:1}
+.ink-folder-line button {flex-shrink:0}
+/* The colored masthead belongs to the stage, the paper belongs to the task. */
+body[data-desk] .studio-heading, :is(#employee-workspace,#xhs-workspace) .topbar {
+  display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;
+  position:relative;align-items:center;overflow:hidden;padding:19px 24px;min-height:104px;
+  border:var(--cut);border-radius:3px;box-shadow:4px 4px var(--black);
+  background:linear-gradient(110deg,var(--tone) 25%,transparent 85%),var(--halftone),var(--tone)
+}
+.studio-heading .portrait, .topbar .portrait {width:48%}
+body[data-desk] .studio-heading .chapter {
+  grid-area:1/1;align-self:center;transform:skew(-10deg) rotate(-3deg);background:var(--black);color:white;letter-spacing:.03em;
+  padding:6px 10px;box-shadow:3px 3px #fff;font:italic 900 14px/1 Arial,sans-serif
+}
+body[data-desk] .studio-heading h1 {grid-area:1/2;font-size:clamp(25px,2.15vw,38px);text-shadow:2px 2px #ffffffc9}
+body[data-desk] .studio-heading p {grid-area:2/1/3/3;max-width:55%;margin:0;font-size:14px}
+body[data-desk] .studio-heading .ink-back,#xhs-workspace #back-to-employees {
+  position:relative;grid-area:1/3/3/4;align-self:end;justify-self:end;color:white;background:var(--black);
+  border:2px solid #fff;padding:6px 12px;min-height:34px;font-size:13px;
+  border-radius:2px;transform:skew(-6deg);box-shadow:3px 3px var(--black)
+}
+body[data-desk] .studio-heading .ink-back:hover,#xhs-workspace #back-to-employees:hover {background:var(--gold);color:var(--black)}
+.studio .switch-tasks {display:none}
+body[data-desk] .studio-grid {gap:22px}
+.studio-grid>.studio-column {scroll-margin-top:18px}
+body[data-desk] .studio-grid>.studio-column>.studio-panel {
+  --pad:clamp(16px,1.55vw,26px);padding:var(--pad);border-radius:4px;margin-bottom:20px;
+}
+body[data-desk] .studio-grid>.studio-column>.studio-panel:not(.studio-task-board)>h2:first-child,
+:is(#employee-workspace,#xhs-workspace) .panel .panel-title,.ink-lesson #page>section>h2:first-child {
+  margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 16px;padding:12px var(--pad);
+  background:linear-gradient(108deg,var(--desk,var(--tone)) 0 48%,transparent 90%),var(--halftone),var(--desk,var(--tone));
+  font:850 18px/1.4 -apple-system,"PingFang SC",sans-serif;color:var(--black);border-bottom:2px solid;
+}
+.studio .studio-panel>h2:before {color:var(--black)}
+.studio .studio-task-board>h2 {font-size:clamp(19px,1.6vw,26px);line-height:1.46;margin-bottom:9px}
+.studio-task-board>h2:before {display:none}
+.studio .studio-task-board>.studio-task-stages {
+  border:2px solid var(--black);transform:skew(-6deg);background:#f7f3fb;
+  margin:14px 2px 10px
+}
+.studio .studio-task-stages li {color:#4e425c;font-weight:600;border-right:1px solid #625672;padding:7px 3px}
+body[data-desk] .studio .studio-task-stages li[aria-current=step] {color:var(--black);background:var(--desk);font-weight:800}
+.studio .studio-task-stages li[data-state=completed]:not([aria-current]):before {content:"✓ " / "";color:#10745c}
+.studio .studio-draft-status {margin:0 0 10px;padding:6px 0 11px}
+.studio .studio-task-index .studio-new>summary {background:#f4effa;padding:10px 12px;border:1px solid #cdc0dc;border-radius:3px}
+.studio .studio-new summary,.studio .studio-draft-preview summary,.studio .incoming-topic summary {font-size:14px;cursor:pointer;color:#51296b}
+.studio .studio-panel .studio-field>span {font-weight:650;margin-bottom:6px}
+body[data-desk] .studio .studio-panel .studio-field :is(textarea,select,input:not([type=checkbox])) {border:1.3px solid #a69db3;border-radius:4px;line-height:1.55;font-size:15px;padding:9px 11px;display:block}
+body[data-desk] .studio .studio-task-browser .studio-field :is(input,select) {font-size:13px;min-height:37px;padding:7px 8px}
+body[data-desk] .studio .studio-field:has(input[type=checkbox]) {display:flex;align-items:flex-start;flex-direction:row-reverse;justify-content:flex-end;gap:9px;margin-block:15px;line-height:1.5}
+body[data-desk] .studio .studio-field input[type=checkbox] {flex:none;width:17px;height:17px;margin-top:2px}
+body[data-desk] .studio .studio-button:not(.studio-task,.ink-back), .ink-lesson :is(button,.action) {
+  background:white;border:1.5px solid #665a74;color:var(--black);border-radius:4px;padding:8px 12px;font-size:14px;font-weight:650;line-height:1.5
+}
+body[data-desk] .studio :is(.studio-primary,.studio-button):not(.studio-task) {font-size:14px;font-weight:700}
+body[data-desk] .studio .studio-primary,.ink-lesson :is(.primary,.tabs button.active) {border:2px solid var(--black);border-radius:3px;background:var(--gold);color:var(--black);box-shadow:2px 2px var(--black)}
+body[data-desk] .studio .studio-button.lesson-entry {border-color:#a58ebc;background:#f4edff}
+.studio .lesson-entry:before {width:10px;height:10px;transform:rotate(45deg);background:var(--desk);border-radius:0;border:1px solid}
+.studio .studio-task-index .studio-task {gap:3px}
+body[data-desk] .studio .studio-task-index .studio-task.is-selected {border-left:4px solid var(--black);background:color-mix(in srgb,var(--desk) 35%,white);padding-inline:10px}
+body[data-desk] .studio .studio-task-index .studio-task-detail strong {line-height:1.55}
+.studio .studio-task-index .studio-task-status {font-size:11px}
+.studio .studio-task-index .studio-tasks {max-height:clamp(250px,45vh,560px);scrollbar-width:thin}
+.studio .studio-intake {max-width:none}
+.studio .studio-intake .studio-field {margin:0 0 17px}
+.studio .studio-panel .studio-panel h2 {font-size:18px}
+.studio .studio-panel .studio-panel h2:before {content:"";display:inline-block;background:var(--desk);border:1px solid var(--black);width:6px;height:16px;padding:0;margin-right:9px;transform:skew(-12deg)}
+.studio .studio-trend-list {counter-reset:trend}
+.studio .studio-trend-card {counter-increment:trend;padding:16px 0}
+.studio .studio-trend-card>strong:before {content:counter(trend,decimal-leading-zero) / "";display:inline-block;color:#fff;background:var(--black);font:italic 900 14px Arial;padding:3px 6px;margin:0 10px 3px 0;transform:skew(-9deg)}
+.studio .studio-trend-card small {line-height:1.65}
+.studio .studio-trend-card .studio-actions {justify-content:space-between;font-size:14px}
+.studio .studio-filters {padding:0}
+.studio .studio-filters .studio-field {margin-bottom:6px}
+.studio .studio-task-board .studio-text {line-height:1.8;overflow-wrap:anywhere}
+.studio .script-body {position:relative}
+.studio .script-tools {position:absolute;right:0;top:0;margin:0;height:40px;gap:12px}
+.studio .script-body .studio-field>span {line-height:40px}
+body[data-desk] .studio .script-tools .studio-button {padding:4px 9px;min-height:32px;font-size:13px}
+.studio .script-tools .script-count {font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+body[data-desk] .studio .studio-panel .studio-field textarea[data-draft-key=script] {
+  padding:15px 18px;font-size:17px;line-height:1.9;background:#fffcf5;
+  height:clamp(340px,50dvh,630px);border-left:4px solid var(--purple)
+}
+.studio .studio-draft-preview,.studio .incoming-topic {padding:9px 12px;background:#f3edfa;border-radius:4px;line-height:1.65}
+.studio .studio-draft-preview .studio-text {background:white}
+.studio .text-backup {font-size:14px}
+.studio .text-backup summary {line-height:1.6;overflow-wrap:anywhere}
+.studio .studio-pagination {align-items:center}
+body[data-desk] .studio .studio-pagination .studio-button {min-height:32px;padding:4px 8px;font-size:12px}
+.studio .studio-banner:not(.studio-error,.studio-warning) {background:#eee4ff;border-color:var(--purple)}
+.studio .studio-banner {border-radius:3px;line-height:1.6;font-size:14px}
+.studio .metric-board div {background:#faf6ff;border:1px solid #b1a2bf;border-bottom:4px solid var(--desk)}
+.studio .studio-asset-cover {background:#eee6f8}
+body[data-desk] .studio .cut-cues .studio-button {background:#22182e;border-color:#5f4a74;color:white}
+body[data-desk] .studio .cut-cues .studio-button[aria-current] {background:#54295c;color:#ffd48d}
+body[data-desk] .studio .cut-cues time {color:var(--gold)}
+body .prompter {border:3px solid var(--black);border-radius:5px;color:var(--black);background:var(--surface)}
+.prompter .prompt-rail {background:linear-gradient(140deg,#241233 70%,#682766);color:white;padding:24px}
+.prompter .prompt-rail b {color:var(--gold)}
+.prompter .prompt-rail .studio-button {background:#fff;color:var(--black);border:0}
+.prompter .prompt-lines p {color:var(--muted)}
+.prompter .prompt-lines .current-line {border-color:var(--black);color:#1b1026;background:#ffed82;font-weight:700}
+.prompter .studio-primary {background:#ffda35;color:#171021;border:2px solid}
+body[data-desk] .studio-heading .ink-back {z-index:1}
+body :is(#employee-workspace,#xhs-workspace) {--desk:var(--tone);padding:clamp(18px,2vw,34px) var(--gutter) 40px;background:none}
+:is(#employee-workspace,#xhs-workspace) .topbar {grid-template-columns:minmax(0,1fr) auto}
+:is(#employee-workspace,#xhs-workspace) .topbar>div {width:60%}
+:is(#employee-workspace,#xhs-workspace) .topbar h1 {font-size:clamp(23px,2.25vw,38px);font-weight:900;transform:skew(-7deg);line-height:1.25}
+:is(#employee-workspace,#xhs-workspace) .topbar .eyebrow,
+.ink-lesson #page>.eyebrow {width:fit-content;color:white;background:var(--black);transform:skew(-8deg);margin-bottom:7px;padding:3px 9px;font:700 11px/1.4 -apple-system,sans-serif;letter-spacing:.04em}
+#xhs-workspace .header-copy {font-size:13px;font-weight:550;color:var(--black);margin:6px 0 0}
+:is(#employee-workspace,#xhs-workspace,#model-dialog,#deepseek-dialog) {
+  --companion-cream:#f5effa;--companion-control:#aea1ba;--companion-alert:#922143;
+  --companion-alert-surface:#ffeff4;--companion-wash:#efe7ff
+}
+#xhs-workspace .research-main>.panel,#xhs-workspace .research-side>.panel,
+#employee-workspace .side .panel,#employee-workspace .skill-list,#xhs-workspace .results-section {
+  --pad:18px;min-width:0;border:2px solid var(--black);padding:var(--pad);border-radius:4px;
+  background:var(--surface);box-shadow:3px 3px var(--black)
+}
+#xhs-workspace .research-layout,#employee-workspace .main-grid {padding-top:22px;gap:22px}
+#xhs-workspace .panel-title,#employee-workspace .panel-title {margin-bottom:4px}
+#xhs-workspace .section-heading {align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+#xhs-workspace .section-heading>div {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#xhs-workspace .section-heading .step-label {margin:0;padding:3px 8px;display:inline-block;background:var(--tone);color:var(--black);font-weight:800;border:1.5px solid;transform:skew(-7deg)}
+#xhs-workspace .section-heading h2 {margin:0;font-weight:800}
+#xhs-workspace :is(.connection-badge,.capability-row) {padding:6px 9px;border-radius:4px}
+#xhs-workspace .post-card {border:1.5px solid var(--black)}
+#employee-workspace .skill-list {font-size:14px;padding:14px}
+#employee-workspace .skill-list summary {cursor:pointer;font-weight:650}
+#employee-workspace #employee-skills {margin-top:12px;font:12px/1.7 var(--mono);overflow-wrap:anywhere}
+#employee-workspace .chat-panel {border:2px solid;box-shadow:3px 3px var(--black);grid-template-rows:auto minmax(260px,1fr) auto;overflow:hidden;border-radius:4px}
+#employee-workspace #chat-roles {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:2px solid}
+#employee-workspace .chat-role {background:#faf5ff;box-shadow:none;color:var(--black);border:0;border-right:1px solid var(--black);border-radius:0;font-size:15px}
+#employee-workspace .chat-role:last-child {border-right:0}
+#employee-workspace .chat-role[aria-pressed=true],#employee-workspace .chat-role:hover {background:var(--tone);color:var(--black)}
+#employee-workspace .chat-role[aria-pressed=true]:before {content:"★ " / ""}
+#employee-workspace .chat-log {background:radial-gradient(#3d155d13 .9px,transparent 1px) 0 0/6px 6px,#f7f2fc;min-height:240px}
+#employee-workspace .chat-log .msg {border:1.5px solid var(--black);padding:13px 16px;box-shadow:2px 2px var(--black);border-radius:2px 14px 14px 14px;background:white}
+#employee-workspace .chat-log .msg.user {background:color-mix(in srgb,var(--tone) 50%,white);border-radius:14px 2px 14px 14px}
+#employee-workspace .composer {border-top:2px solid}
+:is(#employee-workspace,#xhs-workspace,#model-dialog,#deepseek-dialog) :is(input,textarea,select) {border-radius:4px;background:white}
+body :is(#employee-workspace,#xhs-workspace,#model-dialog,#deepseek-dialog) button:not(.danger-btn,.secondary-btn,.icon-btn,.chat-role,.task-item,.page-btn):not([data-close]) {
+  border:2px solid var(--black);border-radius:3px;color:var(--black);background:var(--gold);box-shadow:2px 2px var(--black);font-weight:750
+}
+body :is(#employee-workspace,#xhs-workspace,#model-dialog,#deepseek-dialog) button:not(.danger-btn,.secondary-btn,.icon-btn,.chat-role,.task-item,.page-btn):hover {background:var(--pink)}
+:is(#employee-workspace,#xhs-workspace,#model-dialog,#deepseek-dialog) :is(.secondary-btn,.icon-btn) {border-color:#92889d}
+body :is(#model-dialog,#deepseek-dialog) {
+  --pad:clamp(17px,2.5vw,28px);padding:var(--pad);border:3px solid var(--black);
+  border-radius:5px;box-shadow:6px 6px var(--black);background:var(--surface);max-height:90dvh
+}
+body :is(#model-dialog,#deepseek-dialog)::backdrop {background:#170925a8}
+body :is(#model-dialog,#deepseek-dialog) .dialog-head {padding:16px var(--pad);margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 18px;border-bottom:3px solid;background:linear-gradient(105deg,var(--gold) 45%,transparent),var(--halftone),var(--gold);align-items:center}
+body :is(#model-dialog,#deepseek-dialog) .dialog-head .eyebrow {display:none}
+body :is(#model-dialog,#deepseek-dialog) .dialog-head h2 {font-size:clamp(19px,2vw,25px);font-weight:900;transform:skew(-6deg)}
+body :is(#model-dialog,#deepseek-dialog) .icon-btn {min-height:34px;height:34px;flex-basis:34px;background:white;border:2px solid;box-shadow:2px 2px var(--black)}
+body :is(#model-dialog,#deepseek-dialog) .connection-help {background:#f5edff;padding:10px 14px;border-left:3px solid var(--purple)}
+body :is(#model-dialog,#deepseek-dialog) .connection-status {background:#f2edf8;border-radius:4px;padding:13px;border:0}
+body :is(#model-dialog,#deepseek-dialog) .result-message:empty {display:none}
+body :is(input,textarea,select,summary,button,a):focus-visible {outline:3px solid #ac55fc;outline-offset:2px}
+/* The studio lesson route uses the same printed page and a distinct stage per chapter. */
+.ink-lesson header {background:linear-gradient(110deg,var(--black),#36174b);border-color:var(--tone)}
+.ink-lesson header div {height:68px}
+.ink-lesson header .brand {white-space:nowrap}
+.ink-lesson main {padding-top:26px;gap:clamp(20px,3vw,44px)}
+.ink-lesson #page>section {--pad:clamp(15px,1.8vw,26px);padding:var(--pad);border-radius:4px;background:var(--surface)}
+.ink-lesson nav a {border:1.5px solid #b9aec5;border-radius:3px;background:var(--surface);padding:10px 12px;color:var(--black)}
+.ink-lesson nav a b {font-weight:700}
+.ink-lesson nav a.active {background:var(--tone);font-weight:750;transform:skew(-4deg)}
+.ink-lesson nav {gap:8px;margin:15px 3px 21px}
+.ink-lesson .lesson-find {background:#fff;border:1.5px solid}
+.ink-lesson summary {color:var(--black)}
+.ink-lesson .tag {background:#f2e7ff;color:#4a1c70}
+.ink-lesson .text {background:#f2edf6;color:var(--black)}
+.ink-lesson :is(input,textarea,select,.action,button) {border-color:#ada2ba;border-radius:4px}
+.ink-lesson :is(button,.action):hover {background:var(--gold);color:var(--black)}
+.ink-lesson .check input {accent-color:var(--black)}
+.ink-lesson .tabs button.active {background:var(--tone)}
+.ink-lesson .lesson-heading {
+  background:linear-gradient(105deg,var(--tone) 15%,transparent),var(--halftone),var(--tone);
+  border:var(--cut);box-shadow:3px 3px var(--black);border-radius:4px;position:relative;overflow:hidden;
+  padding:20px 34% 20px 20px;min-height:108px;display:grid;align-content:center;margin-bottom:16px
+}
+.ink-lesson .lesson-heading .portrait {width:33%}
+.ink-lesson .lesson-heading h1 {text-wrap:balance;font-size:clamp(22px,2.1vw,34px);margin:5px 0 0;overflow-wrap:anywhere}
+.ink-lesson .lesson-heading .eyebrow {font-weight:800;color:var(--black);letter-spacing:.03em}
+.ink-lesson .lesson-heading+p {color:#382750;line-height:1.8;font-size:14px}
+@media(max-width:1180px) {
+  .ink-home .ink-lane {padding-left:10px;height:86px}
+  .ink-intro .ink-line .ink-secondary {padding-inline:22px 17px}
+  .ink-home .ink-lane .ink-count {left:10px;bottom:9px;font-size:25px}
+  .ink-home .ink-lane strong {font-size:15px}
+  .ink-home .ink-lane strong small {font-size:10px}
+  .ink-lane .portrait {width:47%}
+  .ink-lane .portrait:before {width:max(100%,100px)}
+  .ink-home .ink-intro h1 {font-size:clamp(30px,3.75vw,43px)}
+}
+@media(max-width:1060px){
+  .studio .switch-tasks {display:inline-flex;align-items:center;justify-content:center}
+  body[data-desk] .studio .studio-heading .switch-tasks {z-index:1;grid-area:1/3;padding:4px 8px;min-height:30px;align-self:start;border:2px solid;font-size:12px}
+  body[data-desk] .studio-heading .ink-back {grid-area:2/3}
+  body[data-desk] .studio-heading {gap:8px;padding:13px 16px}
+  .studio .studio-task-index .studio-tasks {max-height:215px}
+  .studio-task-index .switch-tasks {margin-top:10px;width:100%}
+  .studio-grid:not(:has(.studio-task-board))>aside {grid-row:auto}
+  .studio-grid .studio-column {min-width:0}
+  body[data-desk] .studio-grid>.studio-column:has(.studio-intake) {grid-row:1}
+  .ink-lesson main {padding-inline:24px}
+}
+@media(min-width:761px) and (max-width:940px){
+  .ink-home .ink-lane {height:83px;padding-left:16px}
+  .ink-home .ink-lane .ink-count {left:16px}
+  .ink-home .ink-intro h1 {font-size:31px}
+  .ink-intro .ink-line {gap:8px}
+  .ink-intro .ink-secondary {font-size:11px;padding-inline:21px 13px}
+  .ink-tools .studio-field:first-of-type {flex-basis:135px}
+  .studio-heading .portrait {width:44%}
+  .ink-home .ink-tab {font-size:13px}
+}
+@media(max-width:850px) {
+  .ink-lesson header div {height:60px;padding:0 14px}
+  .ink-lesson main {padding:16px 15px 50px}
+  .ink-lesson nav {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+  .ink-lesson nav a {font-size:13px;padding:7px 9px}
+  .ink-lesson .lesson-heading {padding:14px 36% 14px 13px;min-height:96px}
+  .ink-lesson .lesson-heading .eyebrow {font-size:10px}
+  .ink-lesson .lesson-heading h1 {font-size:20px}
+  .ink-lesson .lesson-heading .portrait:before {width:max(100%,145px)}
+  .ink-lesson .lesson-find {margin:0 0 9px;padding:7px 10px}
+  .ink-lesson .local {display:none}
+  .ink-lesson .brand {gap:6px}
+  .ink-lesson .brand i {flex-basis:40px;width:40px}
+}
+@media(max-width:760px){
+  body[data-desk] .rail:after {display:none}
+  body[data-desk] .studio-heading .portrait:before,.topbar .portrait:before {width:max(100%,148px)}
+  body[data-desk] .rail {padding:7px 13px 8px;gap:6px}
+  body[data-desk] .studio,body :is(#employee-workspace,#xhs-workspace) {padding:14px 15px 32px 12px}
+  .rail .brand strong {font-size:16px}
+  .ink-home .ink-intro h1 {font-size:clamp(22px,6.4vw,34px)}
+  .ink-intro small {font-size:9px;letter-spacing:.06em}
+  .ink-home .ink-lane {padding:10px;height:80px}
+  .ink-lane .portrait {width:48%}
+  .ink-home .ink-lane strong {font-size:14px}
+  .ink-lesson .brand {gap:10px}
+  .ink-home .ink-lane .ink-count {font-size:23px;bottom:7px}
+  .ink-home .ink-lane:has(.ink-count) strong small {left:31px;bottom:0;font-size:10px}
+  .ink-home .ink-pick {padding:12px 0}
+  .ink-home .ink-folder {padding:0}
+  .ink-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px;padding:0 10px}
+  .ink-home .ink-tab {font-size:13px;padding:8px 0}
+  .ink-home .ink-clear {grid-column:1/-1;justify-self:center;margin:0}
+  .ink-tools {padding-top:12px}
+  .ink-tools h2 {font-size:19px}
+  .ink-tools h2:after {display:none}
+  .ink-home .ink-dialog {padding:0 15px 14px}
+  .ink-dialog>.ink-line:first-child {margin-inline:-15px;padding:10px 15px}
+  .ink-dialog .ink-choice[data-stage] {height:53px;font-size:14px;gap:9px;padding:12px}
+  .ink-dialog .ink-choice[data-stage] .portrait {width:43%}
+  body[data-desk] .studio-heading,:is(#employee-workspace,#xhs-workspace) .topbar {min-height:98px;gap:4px 8px;padding:11px 13px;margin-bottom:17px;border-width:2px}
+  body[data-desk] .studio-heading {grid-template-columns:max-content 1fr;grid-template-rows:auto auto auto;gap:9px}
+  body[data-desk] .studio-heading .chapter {display:none}
+  body[data-desk] .studio-heading .chapter {padding:3px 5px;justify-self:start;font-size:10px}
+  body[data-desk] .studio-heading h1 {grid-area:1/1/2/3;font-size:clamp(18px,5vw,25px);max-width:62%}
+  body[data-desk] .studio-heading p {grid-area:2/1/3/3;font-size:12px;max-width:60%;line-height:1.45}
+  body[data-desk] .studio-heading .portrait,.topbar .portrait {width:42%}
+  body[data-desk] .studio .studio-heading .ink-back {grid-area:3/1;font-size:12px;min-height:32px;padding:4px 7px;box-shadow:1px 1px var(--black)}
+  body[data-desk] .studio .studio-heading .switch-tasks {grid-area:3/2;padding:4px 7px;min-height:32px;font-size:12px;justify-self:start}
+  .studio-grid>.studio-column {scroll-margin-top:76px}
+  body[data-desk] .studio-grid {gap:0}
+  body[data-desk] .studio-grid>.studio-column>.studio-panel {--pad:14px}
+  .studio .studio-task-stages li {font-size:12px;padding:7px 1px}
+  body[data-desk] .studio .studio-panel .studio-field textarea[data-draft-key=script] {height:48dvh;min-height:230px;padding:12px;font-size:16px}
+  body[data-desk] .studio .studio-button.lesson-entry {font-size:12px;padding:7px 8px}
+  .studio .lesson-entry:before {display:none}
+  :is(#employee-workspace,#xhs-workspace) .topbar {display:block;margin-bottom:0}
+  :is(#employee-workspace,#xhs-workspace) .topbar>div {width:58%}
+  :is(#employee-workspace,#xhs-workspace) .topbar h1 {font-size:clamp(18px,4.85vw,24px);overflow-wrap:anywhere}
+  #xhs-workspace .header-copy {display:none}
+  #xhs-workspace #back-to-employees {position:relative;display:block;justify-self:start;margin-top:9px;font-size:12px;padding:5px 8px}
+  #xhs-workspace .research-main>.panel,#xhs-workspace .research-side>.panel,#employee-workspace .side .panel,#xhs-workspace .results-section {--pad:14px}
+  #employee-workspace .chat-panel {min-height:385px}
+  #employee-workspace .chat-role {font-size:13px;padding:8px 3px}
+  .prompter .prompt-rail {padding:12px 18px;gap:10px}
+  .prompter .prompt-rail b {font-size:19px}
+  .prompter .prompt-lines p {min-height:65px;font-size:20px}
+  body :is(#model-dialog,#deepseek-dialog) {--pad:15px}
+}
+@media(max-width:370px) {
+  .ink-home .ink-intro h1 {font-size:6.2vw}
+  .ink-home .ink-lane {height:73px;padding-left:6px}
+  .ink-home .ink-lane strong {font-size:13px}
+  .ink-home .ink-lane .ink-count {left:7px}
+  .studio .script-tools {gap:6px}
+  body[data-desk] .studio .script-tools .studio-button {font-size:12px;padding:4px 6px}
+  .ink-lane .portrait:before {width:87px}
+  .ink-home .ink-tools h2 {font-size:16px}
+  .ink-home .ink-tab {font-size:12px}
+  .ink-lesson .brand {font-size:14px}
+  .studio .studio-task-stages li {font-size:11px}
+  .ink-dialog .ink-choice[data-stage] .portrait {width:40%}
+  body[data-desk] .studio-heading p {font-size:11px}
+}
+/* Short landscape widths still have the desktop rail. Keep both actions off the face. */
+@media(min-width:761px) and (max-width:1060px) {
+  body[data-desk] .rail .nav-btn {padding-inline:9px;gap:9px}
+  body[data-desk] .rail .nav-btn .nav-label {font-size:13px}
+  body[data-desk] .rail .nav-btn.active:after {display:none}
+  body[data-desk] .studio-heading {grid-template-columns:max-content max-content minmax(0,1fr);gap:7px 12px}
+  body[data-desk] .studio-heading .chapter {font-size:12px}
+  body[data-desk] .studio-heading h1 {grid-area:1/2/2/4;font-size:23px}
+  body[data-desk] .studio-heading p {grid-area:2/1/3/4;font-size:13px}
+  body[data-desk] .studio-heading .ink-back {grid-area:3/1;justify-self:start;font-size:12px;min-height:32px;box-shadow:1px 1px var(--black)}
+  body[data-desk] .studio .studio-heading .switch-tasks {grid-area:3/2;min-height:32px}
+}
+@media(max-width:560px) {
+  .ink-lesson .lesson-heading h1 {font-size:clamp(17px,4.7vw,20px);letter-spacing:-.04em}
+}
+@media(max-width:1060px) {
+  /* A late trend response can add dozens of rows below a new topic. */
+  body[data-desk=research] .studio-grid.ink-creating>aside {grid-row:1}
+  body[data-desk=research] .studio-grid.ink-creating>.studio-column:first-child {grid-row:2}
+}

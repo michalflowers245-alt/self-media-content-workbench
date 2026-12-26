@@ -50,6 +50,11 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
     i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="' + paths[key] + '"/></svg>';
     return i;
   };
+  function portrait() {
+    const art = el("span", "portrait");
+    art.setAttribute("aria-hidden", "true");
+    return art;
+  }
   function control(label, fn, style, title) {
     const b = localButton("", fn);
     b.className = style;
@@ -72,7 +77,7 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
     for (const key of Object.keys(stages)) {
       const b = control(icon(key), () => { dialog.close(); start(key); }, "ink-choice");
       b.dataset.stage = key;
-      b.append(labels[key], el("b", "", "↗"));
+      b.append(portrait(), labels[key], el("b", "", "↗"));
       dialog.append(b);
     }
     dialog.showModal();
@@ -81,10 +86,10 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
   const actions = el("div", "ink-line");
   actions.append(control("＋ 新建任务", createMenu, "ink-main"));
   const latest = ready && tasks.find(active);
-  if (latest) actions.append(control("继续最近任务 ↗", () => selectTask(latest), "ink-secondary"));
+  if (latest) actions.append(control("继续最近任务", () => selectTask(latest), "ink-secondary"));
   const title = el("h1", "", "自媒体");
   title.append(el("em", "", "工作台"));
-  intro.append(el("small", "", "★  CREATOR STUDIO  ★"), title, actions);
+  intro.append(el("small", "", "★　BIZARRE STUDIO　★"), title, actions);
   hero.append(intro);
   wrap.append(hero);
   appendTaskStatus(wrap);
@@ -105,7 +110,7 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
     b.dataset.stage = key;
     const text = el("strong", "", label);
     text.append(el("small", "", "进行中"));
-    b.append(text, el("span", "ink-count", count));
+    b.append(portrait(), text, el("span", "ink-count", count));
     buttons.set(key, b);
     lanes.append(b);
   }
@@ -162,7 +167,7 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
   }
 
   function folders(ids) {
-    const dialog = modal(ids.length ? "移动 " + ids.length + " 项到分类" : "分类管理");
+    const dialog = modal(ids.length === 1 ? "分类与简称" : ids.length ? "移动 " + ids.length + " 项到分类" : "分类管理");
     dialog.append(el("p", "studio-muted", "分类和星标保存在当前浏览器。整理内容不会改变制作进度。"));
     if (ids.length === 1) {
       const id = ids[0];

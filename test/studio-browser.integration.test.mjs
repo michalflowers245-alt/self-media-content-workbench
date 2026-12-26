@@ -171,5 +171,43 @@ test("browser preserves drafts, handles concurrent updates, searches all tasks a
     await studio.getByRole("heading", { name: "当前发布批次", exact: true }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   });
+  await t.test("role switching keeps unsent text separate and the phone layout exposes the task list", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(base);
+    await page.getByRole("button", { name: "导航", exact: true }).click();
+    await page.locator("#open-legacy").click();
+    const tab = role => page.locator('#chat-roles [data-stage="' + role + '"]');
+    const field = page.locator("#message");
+    await tab("research").click();
+    await field.fill("示例选题 01");
+    await tab("writing").click();
+    assert.equal(await field.inputValue(), "");
+    await field.fill("示例文案 02");
+    await tab("research").click();
+    assert.equal(await field.inputValue(), "示例选题 01");
+    await tab("writing").click();
+    assert.equal(await field.inputValue(), "示例文案 02");
+    await page.getByRole("button", { name: "导航", exact: true }).click();
+    await page.locator('#employee-nav [data-key="writing"]').click();
+    await studio.locator(".studio-heading .switch-tasks").click();
+    assert.ok(await studio.locator(".studio-task-index").evaluate(box => box.getBoundingClientRect().top < innerHeight));
+    await studio.locator(".studio-heading .ink-back").click();
+    await studio.locator(".ink-library").waitFor();
+    await studio.locator(".ink-intro .ink-main").click();
+    await studio.locator('dialog .ink-choice[data-stage="research"]').click();
+    const title = studio.getByLabel("任务标题", {exact:true});
+    await title.waitFor();
+    // Simulate the height of a delayed full trends feed without fetching it.
+    await studio.locator(".studio-grid>.studio-column:first-child").evaluate(node => node.style.minHeight = "8000px");
+    assert.ok(await title.evaluate(node => node === document.activeElement &&
+      node.getBoundingClientRect().top >= 60 && node.getBoundingClientRect().bottom < innerHeight));
+    await studio.locator(".studio-heading .ink-back").click();
+    await studio.locator(".ink-library").waitFor();
+    for (const viewport of [320,390,768,1024,1440]) {
+      await page.setViewportSize({width:viewport,height:844});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.equal(await studio.locator(".ink-lane .portrait").count(),4);
+    }
+  });
   assert.deepEqual(errors, []);
 });
