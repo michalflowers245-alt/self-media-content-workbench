@@ -101,16 +101,17 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
     const count = !ready || (partial && !number) ? "—" : (partial ? "≥" : "") + number;
     const b = control(icon(key), () => {
       filters.stage = filters.stage === key ? "" : key;
-      filters.status = filters.stage ? "active" : "";
-      if (["active","pending","archived"].includes(filters.folder)) filters.folder = "";
+      filters.status = "";
+      filters.progress = filters.stage ? "active" : "";
       status.input.value = filters.status;
       refresh();
     }, "ink-lane", label + " · 进行中 " + count);
     b.disabled = !ready;
     b.dataset.stage = key;
     const text = el("strong", "", label);
-    text.append(el("small", "", "进行中"));
-    b.append(portrait(), text, el("span", "ink-count", count));
+    const tally = el("span", "ink-tally");
+    tally.append(el("span", "ink-count", count), el("small", "", "进行中"));
+    b.append(portrait(), text, tally);
     buttons.set(key, b);
     lanes.append(b);
   }
@@ -136,16 +137,25 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
   function warn(text) { warning.hidden = false; warning.textContent = text; }
   if (index.broken) warn("本浏览器无法读取分类，已停用分类写入。任务仍可查看。");
   const tabs = el("div", "ink-tabs"), rows = el("div", "ink-rows"), actionsBar = el("div", "ink-batch");
+  const shelf = el("div", "ink-shelf");
+  const foldersRow = el("div", "ink-folders");
+  const receipt = el("div", "ink-receipt");
+  receipt.setAttribute("role", "status");
+  const addFolder = control("＋ 新建", () => folders([], true), "ink-add-folder", "新建分类");
+  shelf.append(el("strong", "", "分类"), foldersRow, addFolder);
+  filters.progress ??= "";
+  let dragIds = [];
   const pagination = el("div", "studio-pagination");
   pagination.setAttribute("aria-live", "polite");
-  library.append(toolbar, tabs, warning, actionsBar, rows, pagination);
+  library.append(toolbar, tabs, shelf, warning, receipt, actionsBar, rows, pagination);
   wrap.append(library);
 
-  function change(update, dialog) {
+  function change(update, dialog, moved) {
     try {
       const { data, raw } = readIndex();
       if (JSON.stringify(data) !== JSON.stringify(index)) {
         dialog?.close();
+        receipt.replaceChildren();
         index = data;
         warn("另一个窗口更新了分类，已重新读取，请重新选择。");
         refresh();
@@ -154,7 +164,22 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
       update(data);
       if (localStorage.getItem(storageKey) !== raw) throw Error();
       localStorage.setItem(storageKey, JSON.stringify(data));
+      const previous = index;
       index = data;
+      receipt.replaceChildren();
+      if (moved) {
+        const { ids, name } = moved;
+        const undo = control("撤销", () => change(current => {
+          for (const id of ids) {
+            if (previous.groups[id]) current.groups[id] = previous.groups[id];
+            else delete current.groups[id];
+          }
+        }), "ink-undo");
+        receipt.append(el("span", "", ids.length + " 项已移至「" + (name || "未分类") + "」"), undo,
+          control("×", () => receipt.replaceChildren(), "ink-dismiss", "关闭移动提示"));
+        selection.clear();
+        batch = false;
+      }
       warning.hidden = true;
       dialog?.close();
       if (dialog) { selection.clear(); batch = false; }
@@ -166,7 +191,16 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
     }
   }
 
-  function folders(ids) {
+  function move(data, ids, name) {
+    for (const id of ids) {
+      if (name) data.groups[id] = name;
+      else delete data.groups[id];
+    }
+  }
+  function moveTo(ids, name, dialog) {
+    change(data => move(data, ids, name), dialog, { ids, name });
+  }
+  function folders(ids, creating = false) {
     const dialog = modal(ids.length === 1 ? "分类与简称" : ids.length ? "移动 " + ids.length + " 项到分类" : "分类管理");
     dialog.append(el("p", "studio-muted", "分类和星标保存在当前浏览器。整理内容不会改变制作进度。"));
     if (ids.length === 1) {
@@ -194,12 +228,6 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
     const form = el("form", "ink-line");
     const save = el("button", "ink-main", ids.length ? "新建并移入" : "新建分类");
     save.type = "submit";
-    function move(data, name) {
-      for (const id of ids) {
-        if (name) data.groups[id] = name;
-        else delete data.groups[id];
-      }
-    }
     form.onsubmit = event => {
       event.preventDefault();
       const name = edit.get();
@@ -212,15 +240,21 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
           data.names[data.names.indexOf(old)] = name;
           for (const id of Object.keys(data.groups)) if (data.groups[id] === old) data.groups[id] = name;
         } else data.names.push(name);
-        move(data, name);
-      }, dialog);
+        move(data, ids, name);
+      }, dialog, ids.length ? { ids, name } : undefined);
       if (renaming && index.names.includes(name)) { filters.folder = "f:" + name; refresh(); }
     };
     form.append(edit.wrap, save);
     dialog.append(form, error);
     for (const name of [...index.names, ...(ids.length ? [""] : [])]) {
       const line = el("div", "ink-line ink-folder-line");
-      if (ids.length) line.append(control(name || "移出分类", () => change(data => move(data, name), dialog), "ink-choice"));
+      if (ids.length) {
+        const current = ids.every(id => (index.groups[id] || "") === name);
+        const choose = control(name || "移出分类", () => moveTo(ids, name, dialog), "ink-choice");
+        choose.append(el("small", "", current ? "当前" : "移入 ↗"));
+        choose.disabled = current;
+        line.append(choose);
+      }
       else {
         line.append(el("strong", "", name), control("改名", () => {
           old = name; edit.input.value = name; save.textContent = "保存改名"; edit.input.select();
@@ -235,13 +269,14 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
       dialog.append(line);
     }
     dialog.showModal();
+    if (creating) edit.input.focus();
   }
 
   function refresh() { filters.page = 1; selection.clear(); draw(); }
   search.input.addEventListener("input", () => { filters.query = search.get(); refresh(); });
   status.input.addEventListener("input", () => {
     filters.status = status.get();
-    if (["active","pending","archived"].includes(filters.folder)) filters.folder = "";
+    filters.progress = "";
     refresh();
   });
   function draw() {
@@ -250,22 +285,59 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
     for (const [key, b] of buttons) b.setAttribute("aria-pressed", String(filters.stage === key));
     bulk.textContent = batch ? "退出批量" : "批量整理";
     manage.disabled = bulk.disabled = !!index.broken;
-    const base = tasks.filter(t => (!filters.stage || t.stage === filters.stage) && (filters.status !== "active" || active(t)));
-    const found = taskPage(searchableTasks(base, index), { query: filters.query, status: filters.status === "active" ? "" : filters.status, size: tasks.length || 1 });
-    const shortcuts = filters.status ? [] : [["active","进行中"],["pending","待确认"],["archived","已归档"]];
-    for (const [key, label] of [["", "全部"], ...shortcuts, ["stars", "★ 星标"], ["none", "未分类"], ...index.names.map(name => ["f:" + name, name])]) {
-      const tab = control(label, () => { filters.folder = key; refresh(); }, "ink-tab");
-      tab.append(el("small", "", found.rows.filter(t => matchesFolder(t, key, index)).length));
-      tab.setAttribute("aria-pressed", String(filters.folder === key));
+    const base = tasks.filter(t => !filters.stage || t.stage === filters.stage);
+    const searched = taskPage(searchableTasks(base, index), { query: filters.query, size: tasks.length || 1 }).rows;
+    // Changing progress preserves the folder. Folder counts include the current status.
+    const byFolder = searched.filter(t => matchesFolder(t, filters.folder, index));
+    const hasStatus = t => !filters.status || (filters.status === "active" ? active(t) : t.status === filters.status);
+    const byProgress = searched.filter(t => hasStatus(t) && matchesFolder(t, filters.progress, index));
+    const matching = byProgress.filter(t => matchesFolder(t, filters.folder, index));
+    const progressTabs = [["", "全部"], ["active", "进行中"], ["pending", "待确认"], ["archived", "已归档"], ["stars", "★ 星标"]];
+    for (const [key, label] of progressTabs) {
+      const tab = control(label, () => {
+        filters.progress = key;
+        if (key !== "stars") filters.status = status.input.value = "";
+        refresh();
+      }, "ink-tab");
+      const source = key === "stars" ? byFolder.filter(hasStatus) : byFolder;
+      const total = source.filter(t => matchesFolder(t, key, index)).length;
+      tab.append(el("small", "", total));
+      tab.setAttribute("aria-pressed", String(filters.progress === key && (!!key || !filters.status)));
       tabs.append(tab);
     }
-    if (filters.stage || filters.folder || filters.query || filters.status) {
+    if (filters.stage || filters.folder || filters.query || filters.status || filters.progress) {
       tabs.append(control((labels[filters.stage] || "") + "  清空筛选 ×", () => {
-        filters.stage = filters.folder = filters.status = filters.query = search.input.value = status.input.value = "";
+        filters.stage = filters.folder = filters.progress = filters.status = filters.query = search.input.value = status.input.value = "";
         refresh();
       }, "ink-clear"));
     }
-    const matching = found.rows.filter(t => matchesFolder(t, filters.folder, index));
+    foldersRow.replaceChildren();
+    addFolder.disabled = !!index.broken;
+    for (const [key, label] of [["", "不限"], ["none", "未分类"], ...index.names.map(name => ["f:" + name, name])]) {
+      const chip = control(label, () => { filters.folder = key; refresh(); }, "ink-tab ink-chip");
+      chip.append(el("small", "", byProgress.filter(t => matchesFolder(t, key, index)).length));
+      chip.title = key ? label + " · 拖到这里归类" : "显示所有分类";
+      chip.setAttribute("aria-pressed", String(filters.folder === key));
+      if (key && !index.broken) {
+        chip.ondragover = event => {
+          if (!dragIds.length) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          chip.classList.add("over");
+        };
+        chip.ondragleave = () => chip.classList.remove("over");
+        chip.ondrop = event => {
+          event.preventDefault();
+          if (!dragIds.length) return;
+          const ids = dragIds;
+          dragIds = [];
+          moveTo(ids, key === "none" ? "" : label);
+        };
+      }
+      foldersRow.append(chip);
+      if (filters.folder === key) foldersRow.scrollLeft = chip.offsetLeft - 6;
+    }
+
     const result = taskPage(matching, { page: filters.page, size: 12 });
     filters.page = result.page;
     actionsBar.hidden = !batch;
@@ -299,9 +371,23 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
       first.setAttribute("aria-pressed", String(batch ? selection.has(task.id) : starred));
       first.disabled = !!index.broken;
       const pick = control("", () => batch ? first.click() : selectTask(task), "ink-pick");
+      if (!index.broken) {
+        pick.draggable = true;
+        pick.title = "拖到上方分类，或点击右侧文件夹";
+        pick.ondragstart = event => {
+          dragIds = batch && selection.has(task.id) ? [...selection] : [task.id];
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("application/x-studio-row", "move");
+        };
+        pick.ondragend = () => {
+          dragIds = [];
+          for (const chip of foldersRow.children) chip.classList.remove("over");
+        };
+      }
       const original = tasks.find(t => t.id === task.id);
       const duplicate = titles.get(task.title) > 1;
-      const title = el("b", "", (duplicate ? task.id.replace("CONTENT-", "") + "  ·  " : "") + (task.title || task.id));
+      const title = el("b", "", task.title || task.id);
+      if (duplicate) title.append(el("small", "ink-serial", task.id.replace("CONTENT-", "")));
       title.title = (original.title || "") + " · " + task.id;
       const date = String(task.updatedAt || "").slice(0, 10);
       const state = el("span", "ink-status", states[task.status] || task.status);
@@ -309,6 +395,7 @@ export function contentLibrary({ el, field, localButton, selectTask, start, task
       pick.append(el("span", "ink-tag", stages[task.stage]), title, state, el("time", "", date || task.id.slice(8)));
       const group = control(icon("folder"), () => folders([task.id]), "ink-folder", "分类与简称 " + task.id);
       group.append(el("span", "", index.groups[task.id] || "未分类"));
+      group.title = (index.groups[task.id] || "未分类") + " · 点击修改分类与简称";
       group.disabled = batch || !!index.broken;
       const jump = control("↗", () => pick.click(), "ink-jump", "打开 " + task.id);
       jump.hidden = batch;

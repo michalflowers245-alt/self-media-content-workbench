@@ -21,7 +21,7 @@ test("library filters all rows, moves across pages, keeps source names, and pres
     if(r.request().method()!=="GET"){ writes.push(path); return r.abort(); }
     if(path==="/api/workbench/tasks")return r.fulfill({json:{tasks},headers:{"X-Workbench-Revision":"joint-20261226.1"}});
     if(path.startsWith("/api/"))return r.fulfill({json:{}});
-    if(path==="/")return r.fulfill({body:'<!doctype html><html lang="zh"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/studio-usability.css"><link rel="stylesheet" href="/ink.css"><body><main id="studio-workspace" class="studio"></main><script type="module" src="/studio.js"></script></body></html>',contentType:"text/html"});
+    if(path==="/")return r.fulfill({body:'<!doctype html><html lang="zh"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/studio-usability.css"><link rel="stylesheet" href="/ink.css"><link rel="stylesheet" href="/panels.css"><link rel="stylesheet" href="/volume.css"><body><main id="studio-workspace" class="studio"></main><script type="module" src="/studio.js"></script></body></html>',contentType:"text/html"});
     if(!/^\/[a-z-]+\.(js|css)$/.test(path))return r.abort();
     return r.fulfill({body:await readFile(new URL("../public"+path,import.meta.url)),contentType:path.endsWith("js")?"text/javascript":"text/css"});
   });
@@ -47,6 +47,20 @@ test("library filters all rows, moves across pages, keeps source names, and pres
   await by("新建并移入").click();
   await page.reload();
   await tab("系列 A").click();
+  assert.match(await page.locator(".studio-pagination").innerText(),/15 项/);
+  await tab("已归档").click();
+  assert.equal(await page.locator(".ink-pick").count(),0);
+  assert.equal(await tab("系列 A").getAttribute("aria-pressed"),"true");
+  await tab("全部").click();
+  await first(".ink-pick").dragTo(tab("未分类"));
+  assert.match(await page.locator(".studio-pagination").innerText(),/14 项/);
+  await by("撤销").click();
+  assert.match(await page.locator(".studio-pagination").innerText(),/15 项/);
+  await by("批量整理").click();
+  await by("全选筛选结果").click();
+  await first(".ink-pick").dragTo(tab("未分类"));
+  assert.equal(await page.locator(".ink-pick").count(),0);
+  await by("撤销").click();
   assert.match(await page.locator(".studio-pagination").innerText(),/15 项/);
   await first(".ink-folder").click();
   await page.getByPlaceholder("可留空，以原题显示").fill("分镜重点");
