@@ -53,6 +53,13 @@ function renderNav() {
   const nav = $("employee-nav");
   const focusedKey = nav.contains(document.activeElement) ? document.activeElement.dataset.key : "";
   nav.replaceChildren();
+  const symbols = {
+    home: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    research: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6M7 11l2-2 2 1 2-2",
+    writing: "M12 4H4v16h16v-8M9 15l1-4L19 2l3 3-9 9-4 1Z",
+    editing: "M3 6h13v13H3zM16 10l6-3v11l-6-3Z",
+    analytics: "M3 3v18h18M8 16v-5m5 5V6m5 10V9"
+  };
   const entries = [["home", "工作台首页"], ...Object.entries(state.employees).map(([key, employee]) => [key, navLabels[key] || employee.name])];
   entries.forEach(([key, label], index) => {
     const active = state.view === "studio" && (state.employee || "home") === key;
@@ -62,6 +69,7 @@ function renderNav() {
     if (active) control.setAttribute("aria-current", "page");
     const marker = node("span", "nav-index", index ? String(index).padStart(2, "0") : "⌂");
     marker.setAttribute("aria-hidden", "true");
+    if (Object.hasOwn(symbols, key)) marker.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="' + symbols[key] + '"/></svg>';
     control.append(marker, node("b", "nav-label", label));
     control.onclick = () => { state.employee = key === "home" ? "" : key; showView("studio"); };
     nav.appendChild(control);
@@ -115,6 +123,7 @@ function showView(view) {
     && $("rail-content").contains(document.activeElement);
   setRailOpen(false);
   state.view = view;
+  window.scrollTo(0, 0);
   $("employee-workspace").hidden = view !== "employees";
   $("studio-workspace").hidden = view !== "studio";
   $("xhs-workspace").hidden = view !== "xhs";

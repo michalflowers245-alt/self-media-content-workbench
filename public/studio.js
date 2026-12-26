@@ -1,3 +1,4 @@
+import { contentLibrary, matchesFolder, readFolders, searchableTasks } from "/content-library.js";
 import { createDraftStore, taskPage } from "/studio-drafts.js";
 
 const root = document.getElementById("studio-workspace");
@@ -23,6 +24,7 @@ const initialRole = new URLSearchParams(location.search).get("workspace");
 let role = "home";
 let selected;
 let tasks = [];
+let libraryReady = false;
 let latestTrends;
 const trendFilters = { source: "", scope: "board", term: "" };
 let trendOutcomes = [];
@@ -64,6 +66,12 @@ function button(text, fn, primary = false) {
   item.type = "button";
   item.onclick = () => run(fn, item);
   return item;
+}
+function localButton(label, fn) {
+  const b = el("button", "studio-button", label);
+  b.type = "button";
+  b.onclick = () => Promise.resolve(fn()).catch(error => showBanner(error.message, true));
+  return b;
 }
 function localDate(value) {
   return value ? new Date(value).toLocaleString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" }) : "暂无";
@@ -234,7 +242,7 @@ function navigate(next) {
 async function loadTasks() {
   const epoch = ++tasksEpoch;
   const data = await api("/api/workbench/tasks");
-  if (epoch === tasksEpoch) tasks = data.tasks;
+  if (epoch === tasksEpoch) { tasks = data.tasks; libraryReady = true; }
 }
 async function create(entryStage, title, goal, format, inputs = {}, { clearIntake = false } = {}) {
   const epoch = viewEpoch;
@@ -264,6 +272,7 @@ async function openTask(id, options = {}) {
     return task;
   }
   selected = task;
+  window.scrollTo?.(0, 0);
   selection[role] = id;
   const url = new URL(location.href);
   url.searchParams.set("task", id);
@@ -326,15 +335,20 @@ function taskList(currentRole, { excludeId, start = 0, end, compact = end !== un
   taskFilters.set(key, filters);
   const query = field("查找任务", filters.query, { placeholder: "标题或 CONTENT-ID" });
   const statusFilter = field("任务状态", filters.status, { choices: { "": "所有状态", ...states } });
+  const index = readFolders();
+  const options = { "": "全部分类", active:"进行中", pending:"待确认", archived:"已归档", stars: "★ 星标", none: "未分类" };
+  for (const name of index.names) options["f:" + name] = name;
+  if (!Object.hasOwn(options, filters.folder)) filters.folder = "";
+  const folder = field("内容分类", filters.folder, { choices: options });
   const pagination = el("div", "studio-pagination");
   pagination.setAttribute("aria-live", "polite");
   function draw() {
     rowsArea.replaceChildren();
-    const result = taskPage(tasks, { role: currentRole, excludeId, start,
+    const result = taskPage(searchableTasks(tasks.filter(t => matchesFolder(t, filters.folder, index)), index), { role: currentRole, excludeId, start,
       query: compact ? "" : filters.query, status: compact ? "" : filters.status,
       page: compact ? 1 : filters.page, size: compact ? end - start : 12 });
     filters.page = result.page;
-    if (!result.rows.length) rowsArea.append(el("p", "studio-muted", filters.query || filters.status ? "没有匹配的任务，试试其他关键词或状态。" : "暂无工作任务。"));
+    if (!result.rows.length) rowsArea.append(el("p", "studio-muted", filters.query || filters.status || filters.folder ? "没有匹配的任务，试试其他关键词或状态。" : "暂无工作任务。"));
     for (const task of result.rows) {
       const pick = button("", () => selectTask(task));
       pick.classList.add("studio-task");
@@ -364,10 +378,10 @@ function taskList(currentRole, { excludeId, start = 0, end, compact = end !== un
       pagination.append(prev, next);
     }
   }
-  for (const [name, input] of [["query", query], ["status", statusFilter]]) input.input.addEventListener("input", () => {
+  for (const [name, input] of [["query", query], ["status", statusFilter], ["folder", folder]]) input.input.addEventListener("input", () => {
     filters[name] = input.get(); filters.page = 1; draw();
   });
-  if (!compact) wrap.append(line(query.wrap, statusFilter.wrap));
+  if (!compact) wrap.append(line(query.wrap, statusFilter.wrap, folder.wrap));
   wrap.append(rowsArea);
   if (!compact) wrap.append(pagination);
   draw();
@@ -400,84 +414,23 @@ function newTask({ inline = false } = {}) {
   updateDraftStatus(context);
   return form;
 }
-function dashboardLead(current) {
-  const lead = el("header", "studio-lead");
-  const intro = el("div", "studio-lead-title");
-  intro.append(el("h1", "", "自媒体工作台"));
-  const actions = el("div", "studio-lead-actions");
-  actions.append(button("开始选题  ↗", () => navigate("research"), true));
-  if (current) {
-    const openPreview = current.status === "AWAITING_PUBLISH_CONFIRMATION";
-    const recent = button(openPreview ? "打开发布预览" : "继续最近任务", () => selectTask(current));
-    recent.classList.add("studio-quiet-action");
-    actions.append(recent);
-  }
-  intro.append(actions);
-
-  const scene = el("figure", "studio-space");
-  const image = el("img");
-  image.alt = "窗边的木质书桌、浅色石墙和庭院树影";
-  image.width = 1672;
-  image.height = 941;
-  image.fetchPriority = "high";
-  image.src = "/assets/architecture-study.jpg";
-  scene.append(image);
-  lead.append(intro, scene);
-  return lead;
-}
-
-function currentTaskPreview(task) {
-  const feature = el("div", "studio-featured");
-  const details = el("div", "studio-featured-text");
-  const isPreview = task.status === "AWAITING_PUBLISH_CONFIRMATION";
-  details.append(el("p", "studio-featured-status", states[task.status] || task.status));
-  const opening = button(task.title || task.id, () => selectTask(task));
-  opening.classList.add("studio-current-task");
-  details.append(opening, el("p", "studio-ID", task.id));
-  feature.append(details);
-  if (isPreview) {
-    const figure = el("figure", "studio-featured-art");
-    const image = el("img");
-    image.alt = task.title + "的发布封面";
-    image.height = 128;
-    image.width = 72;
-    image.addEventListener("error", () => { figure.remove(); feature.classList.remove("has-art"); });
-    image.src = uri(task, "cover");
-    figure.append(image);
-    feature.classList.add("has-art");
-    feature.append(figure);
-  }
-  return feature;
-}
-
+const libraryFilters = { stage: "", status: "", query: "", folder: "", page: 1 };
 function dashboard() {
-  const current = tasks.find((task) => roles[task.stage] && !["ARCHIVED", "REJECTED"].includes(task.status));
-  const modules = el("section", "studio-modules");
-  modules.append(el("h2", "studio-section-title", "内容工作流"));
-  const grid = el("div", "studio-entries");
-  for (const [key, item] of Object.entries(roles)) {
-    const entry = button("", () => navigate(key));
-    entry.classList.add("studio-entry");
-    const top = el("span", "studio-entry-top");
-    top.append(el("span", "studio-entry-index", item.number), el("span", "studio-entry-arrow", "↗"));
-    top.setAttribute("aria-hidden", "true");
-    entry.append(top, el("strong", "", item.title), el("span", "studio-entry-desc", item.subtitle));
-    grid.appendChild(entry);
-  }
-  modules.append(grid);
-  const queue = panel("继续待办");
-  queue.classList.add("studio-queue");
-  if (current) queue.append(currentTaskPreview(current));
-  const previousCount = tasks.filter((task) => task.id !== current?.id).length;
-  if (!current || previousCount) queue.append(taskList("home", { excludeId: current?.id, end: 2 }));
-  if (previousCount > 2) {
-    const history = el("details", "studio-task-history");
-    history.append(el("summary", "", "更多任务"), taskList("home", { excludeId: current?.id, start: 2 }));
-    queue.append(history);
-  }
-  const lower = el("div", "studio-home-work");
-  lower.append(modules, queue);
-  return [dashboardLead(current), lower];
+  return [contentLibrary({
+    el, field, localButton, selectTask, tasks, states, taskPage, filters: libraryFilters,
+    ready: libraryReady, partial: false, appendTaskStatus() {},
+    start(key) {
+      delete selection[key];
+      navigate(key);
+      const form = root.querySelector("[data-intake], .studio-new, .studio-intake");
+      if (form) {
+        form.open = true;
+        form.closest(".studio-grid")?.classList.add("ink-creating");
+        form.querySelector("input")?.focus({ preventScroll:true });
+        form.scrollIntoView({block:"center"});
+      }
+    }
+  })];
 }
 
 function trendsPanel() {
@@ -1168,6 +1121,7 @@ function taskDetail(task) {
   return header;
 }
 function render() {
+  document.body.dataset.desk = role;
   const oldBanner = { text: banner?.textContent, error: banner?.classList.contains("studio-error") };
   banner = el("div", "studio-banner");
   banner.setAttribute("role", "status");
@@ -1176,6 +1130,9 @@ function render() {
     const heading = el("header", "studio-heading");
     heading.dataset.workspace = role;
     heading.append(el("h1", "", roles[role].title), el("p", "studio-muted", roles[role].subtitle));
+    const back = localButton("← 内容库", () => navigate("home"));
+    back.classList.add("ink-back");
+    heading.append(back);
     root.append(heading);
   }
   showBanner(oldBanner.text || "", oldBanner.error);

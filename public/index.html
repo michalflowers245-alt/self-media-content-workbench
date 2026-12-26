@@ -9,13 +9,14 @@
     <link rel="stylesheet" href="/studio.css">
     <link rel="stylesheet" href="/workspace-companions.css">
     <link rel="stylesheet" href="/studio-usability.css">
+    <link rel="stylesheet" href="/ink.css?v=1">
   </head>
   <body>
     <main class="app">
       <aside class="rail" aria-label="工作台导航">
         <div class="rail-head">
           <a class="brand" href="/" aria-label="讲AI的西西 · 工作台首页">
-            <span class="mark" aria-hidden="true">西</span>
+            <span class="mark" aria-hidden="true">★</span>
             <div><strong>讲AI的西西</strong><small id="ai-state" class="model-indicator">检测中</small></div>
           </a>
           <button type="button" class="rail-toggle" id="rail-toggle" aria-controls="rail-content" aria-expanded="false">
@@ -25,12 +26,14 @@
         <div class="rail-content" id="rail-content">
           <nav id="employee-nav" aria-label="内容工作流"></nav>
           <div class="rail-tools" role="group" aria-label="研究和连接工具">
-            <p class="rail-section-label">工具</p>
+            <p class="rail-section-label">常用工具</p>
             <button class="rail-tool" id="open-xhs-research" type="button">小红书内容研究</button>
             <button class="rail-tool" id="open-legacy" type="button">员工对话记录</button>
+          </div>
+          <details class="rail-library rail-settings"><summary>模型设置</summary>
             <button class="rail-tool" id="open-model-settings" type="button">本机模型设置</button>
             <button class="rail-tool" id="open-deepseek" type="button">DeepSeek 官方 API</button>
-          </div>
+          </details>
           <details class="rail-library">
             <summary>共享资料</summary>
             <div class="metric"><span>资料</span><b id="k-count">0</b></div>
@@ -236,8 +239,8 @@
       </section>
       <p class="result-message" id="connection-result" aria-live="polite"></p>
     </dialog>
-    <script src="/app.js"></script>
-    <script src="/studio.js" type="module"></script>
+    <script src="/app.js?v=ink1"></script>
+    <script src="/studio.js?v=ink1" type="module"></script>
     <script src="/deepseek.js" type="module"></script>
   </body>
 </html>

@@ -4,9 +4,13 @@ The MIT License in this repository applies to the original software source code 
 
 Photographs, screenshots, third-party materials, project evidence, brand marks, datasets and other assets do not receive a new license here. Their existing rights and licenses continue to apply. Do not reuse those materials under the MIT License unless their rights holder allows it.
 
+## Cover illustration
+
+The cover image in `public/assets/star-director.jpg` was generated for this interface using OpenAI image generation and converted to JPEG. No source artwork, photo or existing character was supplied. The illustration is included for use with this workbench and is outside the software MIT license. No rights to third-party marks or characters are granted.
+
 ## Asset with unresolved provenance
 
-`public/assets/architecture-study.jpg` is present in the public repository and used by the studio UI. Its author, source and redistribution permission are not recorded in the repository. It is excluded from the MIT license; no permission to reuse or redistribute it is asserted. Confirm the source/license before future redistribution or replace it with a documented, authorized asset. The current public copy is retained pending that rights check.
+`public/assets/architecture-study.jpg` is present in the public repository and no longer referenced by the studio UI. Its author, source and redistribution permission are not recorded in the repository. It is excluded from the MIT license; no permission to reuse or redistribute it is asserted. Confirm the source/license before future redistribution or replace it with a documented, authorized asset. The current public copy is retained pending that rights check.
 
 ## Local and platform content
 
