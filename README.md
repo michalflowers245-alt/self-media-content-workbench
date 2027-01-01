@@ -1,5 +1,9 @@
 # 自媒体四员工工作台
 
+[打开在线演示](https://michalflowers245-alt.github.io/workbench/?project=self-media-content-workbench) · [全部工作台](https://michalflowers245-alt.github.io/workbench/) · [个人主页](https://michalflowers245-alt.github.io/)
+
+**制作流程**　跟着同一则选题，查看四个岗位交给下一步的材料。 公开网页只演示这一环节，使用虚构材料。完整工作台的运行方法见下文。
+
 > **项目状态：持续开发的本机工作台源码，不是托管在线服务。** 研究、写稿、剪辑与发布/复盘工作区都在本机使用；外部模型、浏览器、平台账号和剪辑工具需按本机配置启用。UI 的功能入口不代表相应外部账户或工具已连接。
 
 这是一个只在本机运行的自媒体工作台，包含四名正式员工、共享知识库、发布数据回流、本机 OpenAI-compatible 代理，以及“小红书内容研究”模块。小红书模块会在用户亲自登录的专用 Chrome 中搜索关键词，收集原帖链接并逐条提取可见内容。
